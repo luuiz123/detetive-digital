@@ -1,0 +1,45 @@
+name: Build and Download Artifact
+
+# Este workflow será executado em qualquer push ou manualmente (workflow_dispatch)
+on:
+  push:
+    branches:
+      - main # Garante que ele rode quando houver mudanças na branch 'main'
+  workflow_dispatch: # Permite que você execute manualmente na aba 'Actions'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 📦 Checkout code
+      # Puxa o código do seu repositório para o ambiente de build
+      uses: actions/checkout@v4
+
+    - name: 🛠️ Set up Node.js
+      # Configura o ambiente Node.js (necessário para o Vite/React)
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20' # Use a versão mais recente do Node que o Bun suporta
+
+    - name: ⚙️ Setup Bun
+      # Instala o Bun, que é usado para gerenciar dependências e rodar o build
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: latest
+
+    - name: 📥 Install dependencies (using Bun)
+      # Instala as dependências usando o bun install
+      run: bun install
+
+    - name: 🏗️ Run production build (using Bun and Vite)
+      # Roda o comando 'bun run build' que o Vite utiliza para criar a pasta 'dist'
+      run: bun run build
+      
+    - name: 📁 Upload artifact (dist folder)
+      # Pega a pasta 'dist' gerada e a empacota como um artefato.
+      # O nome 'deploy_dist' será o nome do arquivo ZIP para download.
+      uses: actions/upload-artifact@v4
+      with:
+        name: deploy_dist
+        path: dist/
